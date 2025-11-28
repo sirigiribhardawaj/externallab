@@ -1,0 +1,52 @@
+import React, { useState, useMemo } from "react";
+
+// Example student data
+const initialStudents = [
+  { roll: "101", name: "Alice Johnson" },
+  { roll: "102", name: "Bob Smith" },
+  { roll: "103", name: "Charlie Brown" },
+  { roll: "104", name: "David Wilson" },
+  { roll: "105", name: "Eva Green" },
+  // ... many more students
+];
+
+export default function StudentList() {
+  const [query, setQuery] = useState("");
+
+  // Memoize filtered list so filtering runs only when `students` or `query` changes
+  const filteredStudents = useMemo(() => {
+    if (!query) return initialStudents;
+    const lower = query.toLowerCase();
+    return initialStudents.filter(student => {
+      return (
+        student.name.toLowerCase().includes(lower) ||
+        student.roll.toLowerCase().includes(lower)
+      );
+    });
+  }, [query]);
+
+  return (
+    <div>
+      <h2>Students</h2>
+      <input
+        type="text"
+        placeholder="Search by name or roll number..."
+        value={query}
+        onChange={e => setQuery(e.target.value)}
+        style={{ padding: "8px", width: "100%", marginBottom: "12px" }}
+      />
+
+      <ul>
+        {filteredStudents.length > 0 ? (
+          filteredStudents.map(student => (
+            <li key={student.roll}>
+              {student.roll} — {student.name}
+            </li>
+          ))
+        ) : (
+          <li>No matching students found.</li>
+        )}
+      </ul>
+    </div>
+  );
+}
